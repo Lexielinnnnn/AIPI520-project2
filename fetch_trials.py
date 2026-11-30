@@ -169,6 +169,11 @@ def flatten(item):
     return row
 
 
+def counts(series):
+    """value_counts as a JSON-safe dict; missing values are counted under 'missing'."""
+    return {('missing' if pd.isna(k) else str(k)): int(v) for k, v in series.value_counts(dropna=False).items()}
+
+
 def read_sidecar(path, column):
     df = pd.read_csv(path, dtype=str)
     if not {'nctid', column}.issubset(df.columns):
@@ -222,11 +227,11 @@ def parse(args):
     report = {'requested': len(ids), 'fetched': len(df), 'duplicate_input_ids': duplicates,
               'missing_raw_ids': missing, 'missing_by_column': df.isna().sum().to_dict(),
               'registry_without_phase2': df.loc[~df.registry_has_phase2, 'nctid'].tolist(),
-              'phase_counts': df.phases_json.value_counts().to_dict(),
+              'phase_counts': counts(df.phases_json),
               'start_date_missing': df.loc[df.start_date.isna(), 'nctid'].tolist(),
-              'start_date_precision_counts': df.start_date_precision.value_counts().to_dict(),
+              'start_date_precision_counts': counts(df.start_date_precision),
               'registered_after_start': df.loc[df.registered_after_start.fillna(False), 'nctid'].tolist(),
-              'enrollment_type_counts': df.registry_enrollment_type.value_counts(dropna=False).to_dict(),
+              'enrollment_type_counts': counts(df.registry_enrollment_type),
               'warning': 'Current registry records; launch-time availability is NOT verified.'}
     if top_phase is not None:
         report['phase_differs_from_top'] = df.loc[df.phase_differs_from_top.fillna(False),

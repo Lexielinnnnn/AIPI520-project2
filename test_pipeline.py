@@ -2,7 +2,9 @@
 import tempfile
 import unittest
 from pathlib import Path
-from fetch_trials import flatten, read_sidecar, read_ids, norm_phase
+import json
+import pandas as pd
+from fetch_trials import flatten, read_sidecar, read_ids, norm_phase, counts
 
 class PipelineTests(unittest.TestCase):
     def test_missing_and_combined_phase(self):
@@ -54,6 +56,12 @@ class PipelineTests(unittest.TestCase):
         row = flatten({'study': {'protocolSection': {'identificationModule': {'nctId': 'NCT00000001'},
             'statusModule': {'startDateStruct': {'date': '2012-04'}, 'studyFirstSubmitDate': '2012-04-20'}}}})
         self.assertFalse(row['registered_after_start'])  # same month counts as not after
+
+
+    def test_counts_json_safe_with_missing(self):
+        c = counts(pd.Series(['ACTUAL', None, 'ACTUAL'], dtype='string'))
+        self.assertEqual(c, {'ACTUAL': 2, 'missing': 1})
+        json.dumps(c)  # must not raise
 
 
 if __name__ == '__main__':
