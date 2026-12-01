@@ -1,0 +1,5 @@
+nctid,snapshot_url,posted_date,start_date,sponsor_at_launch,conditions_json,allocation,masking,intervention_model,primary_purpose,arm_count
+NCT02531113,https://clinicaltrials.gov/study/NCT02531113?tab=history&a=1,2015-08-24,2015-10-09,Celgene,"[""Crohn's Disease""]",NA,NONE,SINGLE_GROUP,TREATMENT,1
+NCT02453711,https://clinicaltrials.gov/study/NCT02453711?tab=history&a=3,2015-06-26,2015-10-01,Novo Nordisk A/S,"[""Obesity""]",RANDOMIZED,DOUBLE,PARALLEL,TREATMENT,9
+NCT03029832,https://clinicaltrials.gov/study/NCT03029832?tab=history&a=3,2017-04-21,2017-04-27,"Genentech, Inc.","[""Urothelial Carcinoma""]",RANDOMIZED,QUADRUPLE,PARALLEL,TREATMENT,2
+NCT02685059,https://clinicaltrials.gov/study/NCT02685059?tab=history&a=1,2016-02-18,2016-06,GBG Forschungs GmbH,"[""Breast Cancer""]",RANDOMIZED,DOUBLE,PARALLEL,TREATMENT,5
