@@ -29,7 +29,15 @@ The sample checks integration. The full run produces:
 
 Average precision and trapezoidal PR-AUC are reported separately. The evaluation is retrospective and uses current registry records with the pinned TOP split assignments and labels.
 
-## Score matched historical versions
+## Score the archived design records
+
+```sh
+python part_c/history.py --launch part_c/history_launch.csv --trials inputs/full/trials.parquet --model runs/full/design_model.joblib --output runs/full/history_comparison.csv
+```
+
+The archive lists the study version and posting date for each case. For month-only start dates, the check uses the first day of the month. Sponsor class comes from the current registry when the sponsor name agrees with the archive. This comparison uses study design and basic information. Later eligibility-text changes are outside its scope. See Part A's `history_manual.csv` for the descriptive eligibility audit.
+
+## Score other matched historical versions
 
 Pass one row per version per trial. The table needs `nctid`, `snapshot` (`launch` or `current`), and the saved model's inputs from `metrics.json`. Include only launch snapshots with verified availability on or before trial start. The descriptive audit notes alone do not contain the original inputs.
 
