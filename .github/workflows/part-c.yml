@@ -39,11 +39,15 @@ jobs:
             trial=$(python -c 'import json,sys; print(json.load(open(f"runs/{sys.argv[1]}/metrics.json"))["demo_trial"])' "$cohort")
             python part_c/model.py predict --trials "inputs/$cohort/trials.parquet" --model "runs/$cohort/model.joblib" --nctid "$trial" > "runs/$cohort/demo.json"
           done
+      - name: Compare matched registry records
+        run: python part_c/history.py --launch part_c/history_launch.csv --trials inputs/full/trials.parquet --model runs/full/design_model.joblib --output runs/full/history_comparison.csv
       - name: Summarize held-out results
         run: |
           python - <<'PY' >> "$GITHUB_STEP_SUMMARY"
           import json
           from pathlib import Path
+          import csv
+          import math
           result = json.loads(Path("runs/full/metrics.json").read_text())
           print("| Model | Average precision | ROC AUC | Brier score |")
           print("| --- | ---: | ---: | ---: |")
@@ -51,7 +55,27 @@ jobs:
               test = model["test"]
               print(f"| {name} | {test['average_precision']:.4f} | {test['auroc']:.4f} | {test['brier']:.4f} |")
           print()
-          print("Prediction example:", Path("runs/full/demo.json").read_text())
+          demo = json.loads(Path("runs/full/demo.json").read_text())
+          with open("runs/full/test_predictions.csv") as f:
+              expected = next(row for row in csv.DictReader(f) if row["nctid"] == demo["nctid"])
+          assert math.isclose(float(expected[demo["model"]]), demo["top_success_probability"], abs_tol=1e-10)
+          print("Prediction example:", demo)
+          print()
+          print("| Paired comparison | AP difference | 95% bootstrap interval |")
+          print("| --- | ---: | --- |")
+          for pair in result["paired_test_ap_differences"]:
+              lo, hi = pair["ci95"]
+              print(f"| {pair['model']} vs {pair['reference']} | {pair['ap_difference']:+.4f} | [{lo:+.4f}, {hi:+.4f}] |")
+          print()
+          print("| Historical case | Launch score | Current score | Change, percentage points |")
+          print("| --- | ---: | ---: | ---: |")
+          with open("runs/full/history_comparison.csv") as f:
+              for row in csv.DictReader(f):
+                  if row["scored"] == "True":
+                      print(f"| {row['nctid']} | {float(row['launch_probability']):.3f} | "
+                            f"{float(row['current_probability']):.3f} | {float(row['change_percentage_points']):+.2f} |")
+                  else:
+                      print(f"| {row['nctid']} | — | — | {row['note']} |")
           PY
       - uses: actions/upload-artifact@v4
         with:
