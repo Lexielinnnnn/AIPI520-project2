@@ -305,6 +305,7 @@ def train(args):
                false_negative.nsmallest(1, "probability"))).to_csv(folder / "error_examples.csv", index=False)
     plots(ys["test"], predictions, folder)
     joblib.dump(chosen[demo][0], folder / "model.joblib", compress=3)
+    joblib.dump(chosen["lr_design"][0], folder / "design_model.joblib", compress=3)
     demo_id = min(table.nctid)
     summary = {
         "cohort": args.cohort,
