@@ -44,3 +44,10 @@ Pass one row per version per trial. The table needs `nctid`, `snapshot` (`launch
 ```sh
 python part_c/model.py compare-history --pairs path/to/matched_versions.csv --model runs/full/model.joblib --output runs/full/history_comparison.csv
 ```
+
+
+## Eligibility validation follow-up
+
+Use the same `part_c/requirements.txt` environment for the follow-up. It pins scikit-learn 1.8.0. The workflow checks Part B's parser, verifies the feature table joins one-to-one and agrees with the raw-text PDQ parser, then rebuilds Part B's TF-IDF/SVD under that pin. It does not load the earlier Part B joblib.
+
+Run the validation command in `.github/workflows/eligibility-validation.yml` after extracting the pinned handoffs. All variants use the same non-PDQ validation IDs and fixed logistic regularization. The design-only controls distinguish the effect of changing training rows from the effect of adding text. The Part B variant combines study design with keyword flags, numeric-threshold and time-window counts, and refitted SVD components. Explicit format flags and header-dependent counts are outside its input list. The job publishes validation metrics, paired AP comparisons, and one-row featurization parity checks. The original held-out evaluation and its demo are the primary results.
