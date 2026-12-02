@@ -1,0 +1,309 @@
+{
+  "note": "Train fit, validation score. Test split not used. Eligibility features ONLY, no other trial info.",
+  "n_train": 4005,
+  "n_validation": 446,
+  "validation_base_rate": 0.466,
+  "logreg_val": {
+    "simple_features": {
+      "val_auroc": 0.7,
+      "val_pr_auc": 0.639
+    },
+    "svd_only": {
+      "val_auroc": 0.714,
+      "val_pr_auc": 0.678
+    },
+    "simple_plus_svd": {
+      "val_auroc": 0.719,
+      "val_pr_auc": 0.686,
+      "within_oncology": {
+        "n": 230,
+        "val_auroc": 0.624
+      },
+      "within_non_oncology": {
+        "n": 216,
+        "val_auroc": 0.682
+      }
+    },
+    "oncology_flag_only": {
+      "val_auroc": 0.654,
+      "val_pr_auc": 0.569
+    }
+  },
+  "oncology_check": {
+    "train_oncology_share": 0.542,
+    "train_success_rate_oncology": 0.373,
+    "train_success_rate_non_oncology": 0.602
+  },
+  "pdq_check": {
+    "train_pdq_share": 0.096,
+    "train_success_rate_pdq": 0.254,
+    "train_success_rate_non_pdq": 0.502,
+    "test_pdq_share": "see eligibility_qc.json format_by_split (computed there, no labels needed)"
+  },
+  "univariate_train": [
+    {
+      "feature": "elig_kw_performance_status",
+      "train_auroc": 0.389,
+      "n": 4005,
+      "direction": "higher -> failure",
+      "mean_success": 0.35,
+      "mean_failure": 0.572
+    },
+    {
+      "feature": "elig_n_kw_flags",
+      "train_auroc": 0.389,
+      "n": 4005,
+      "direction": "higher -> failure",
+      "mean_success": 5.347,
+      "mean_failure": 6.864
+    },
+    {
+      "feature": "elig_kw_histologic_confirmation",
+      "train_auroc": 0.408,
+      "n": 4005,
+      "direction": "higher -> failure",
+      "mean_success": 0.282,
+      "mean_failure": 0.466
+    },
+    {
+      "feature": "elig_kw_measurable_disease",
+      "train_auroc": 0.415,
+      "n": 4005,
+      "direction": "higher -> failure",
+      "mean_success": 0.238,
+      "mean_failure": 0.409
+    },
+    {
+      "feature": "elig_n_items",
+      "train_auroc": 0.428,
+      "n": 4005,
+      "direction": "higher -> failure",
+      "mean_success": 19.806,
+      "mean_failure": 23.606
+    },
+    {
+      "feature": "elig_n_thresholds",
+      "train_auroc": 0.428,
+      "n": 4005,
+      "direction": "higher -> failure",
+      "mean_success": 7.187,
+      "mean_failure": 8.838
+    },
+    {
+      "feature": "elig_kw_life_expectancy",
+      "train_auroc": 0.429,
+      "n": 4005,
+      "direction": "higher -> failure",
+      "mean_success": 0.151,
+      "mean_failure": 0.292
+    },
+    {
+      "feature": "elig_n_incl",
+      "train_auroc": 0.43,
+      "n": 3424,
+      "direction": "higher -> failure",
+      "mean_success": 7.545,
+      "mean_failure": 8.957
+    },
+    {
+      "feature": "elig_kw_brain_metastases",
+      "train_auroc": 0.431,
+      "n": 4005,
+      "direction": "higher -> failure",
+      "mean_success": 0.169,
+      "mean_failure": 0.308
+    },
+    {
+      "feature": "elig_kw_organ_function_labs",
+      "train_auroc": 0.433,
+      "n": 4005,
+      "direction": "higher -> failure",
+      "mean_success": 0.461,
+      "mean_failure": 0.595
+    },
+    {
+      "feature": "elig_is_incl_excl",
+      "train_auroc": 0.56,
+      "n": 4005,
+      "direction": "higher -> success",
+      "mean_success": 0.918,
+      "mean_failure": 0.797
+    },
+    {
+      "feature": "elig_excl_incl_ratio",
+      "train_auroc": 0.556,
+      "n": 3424,
+      "direction": "higher -> success",
+      "mean_success": 1.824,
+      "mean_failure": 1.602
+    },
+    {
+      "feature": "elig_kw_prior_treatment_failure",
+      "train_auroc": 0.444,
+      "n": 4005,
+      "direction": "higher -> failure",
+      "mean_success": 0.313,
+      "mean_failure": 0.425
+    },
+    {
+      "feature": "elig_kw_concomitant_meds",
+      "train_auroc": 0.446,
+      "n": 4005,
+      "direction": "higher -> failure",
+      "mean_success": 0.24,
+      "mean_failure": 0.349
+    },
+    {
+      "feature": "elig_n_nested_items",
+      "train_auroc": 0.447,
+      "n": 4005,
+      "direction": "higher -> failure",
+      "mean_success": 2.063,
+      "mean_failure": 3.188
+    },
+    {
+      "feature": "elig_incl_words",
+      "train_auroc": 0.448,
+      "n": 3424,
+      "direction": "higher -> failure",
+      "mean_success": 133.97,
+      "mean_failure": 157.325
+    },
+    {
+      "feature": "elig_kw_cardiac",
+      "train_auroc": 0.451,
+      "n": 4005,
+      "direction": "higher -> failure",
+      "mean_success": 0.38,
+      "mean_failure": 0.479
+    },
+    {
+      "feature": "elig_n_chars",
+      "train_auroc": 0.453,
+      "n": 4005,
+      "direction": "higher -> failure",
+      "mean_success": 2164.7,
+      "mean_failure": 2365.359
+    },
+    {
+      "feature": "elig_kw_bmi_weight",
+      "train_auroc": 0.544,
+      "n": 4005,
+      "direction": "higher -> success",
+      "mean_success": 0.141,
+      "mean_failure": 0.052
+    },
+    {
+      "feature": "elig_is_pdq",
+      "train_auroc": 0.457,
+      "n": 4005,
+      "direction": "higher -> failure",
+      "mean_success": 0.051,
+      "mean_failure": 0.138
+    },
+    {
+      "feature": "elig_kw_pregnancy_contraception",
+      "train_auroc": 0.457,
+      "n": 4005,
+      "direction": "higher -> failure",
+      "mean_success": 0.639,
+      "mean_failure": 0.725
+    },
+    {
+      "feature": "elig_n_words",
+      "train_auroc": 0.458,
+      "n": 4005,
+      "direction": "higher -> failure",
+      "mean_success": 322.188,
+      "mean_failure": 346.931
+    },
+    {
+      "feature": "elig_kw_biomarker",
+      "train_auroc": 0.474,
+      "n": 4005,
+      "direction": "higher -> failure",
+      "mean_success": 0.229,
+      "mean_failure": 0.281
+    },
+    {
+      "feature": "elig_kw_treatment_naive",
+      "train_auroc": 0.475,
+      "n": 4005,
+      "direction": "higher -> failure",
+      "mean_success": 0.2,
+      "mean_failure": 0.25
+    },
+    {
+      "feature": "elig_kw_infection_hiv_hepatitis",
+      "train_auroc": 0.478,
+      "n": 4005,
+      "direction": "higher -> failure",
+      "mean_success": 0.337,
+      "mean_failure": 0.381
+    },
+    {
+      "feature": "elig_kw_investigational_washout",
+      "train_auroc": 0.483,
+      "n": 4005,
+      "direction": "higher -> failure",
+      "mean_success": 0.39,
+      "mean_failure": 0.424
+    },
+    {
+      "feature": "elig_kw_psychiatric_substance",
+      "train_auroc": 0.488,
+      "n": 4005,
+      "direction": "higher -> failure",
+      "mean_success": 0.382,
+      "mean_failure": 0.407
+    },
+    {
+      "feature": "elig_n_time_windows",
+      "train_auroc": 0.511,
+      "n": 4005,
+      "direction": "higher -> success",
+      "mean_success": 2.765,
+      "mean_failure": 2.542
+    },
+    {
+      "feature": "elig_n_excl",
+      "train_auroc": 0.492,
+      "n": 3424,
+      "direction": "higher -> failure",
+      "mean_success": 10.982,
+      "mean_failure": 10.946
+    },
+    {
+      "feature": "elig_has_bullets",
+      "train_auroc": 0.506,
+      "n": 4005,
+      "direction": "higher -> success",
+      "mean_success": 0.995,
+      "mean_failure": 0.982
+    },
+    {
+      "feature": "elig_kw_informed_consent",
+      "train_auroc": 0.497,
+      "n": 4005,
+      "direction": "higher -> failure",
+      "mean_success": 0.444,
+      "mean_failure": 0.45
+    },
+    {
+      "feature": "elig_excl_words",
+      "train_auroc": 0.498,
+      "n": 3424,
+      "direction": "higher -> failure",
+      "mean_success": 177.837,
+      "mean_failure": 174.744
+    },
+    {
+      "feature": "elig_incl_inferred",
+      "train_auroc": 0.5,
+      "n": 4005,
+      "direction": "higher -> failure",
+      "mean_success": 0.001,
+      "mean_failure": 0.001
+    }
+  ]
+}

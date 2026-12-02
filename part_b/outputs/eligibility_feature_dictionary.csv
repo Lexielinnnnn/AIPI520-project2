@@ -1,0 +1,99 @@
+feature,description
+elig_format,"Text layout: incl_excl (both headers), incl_or_excl_only, pdq (NCI PDQ: disease/patient characteristics), unstructured"
+elig_is_incl_excl,1 if both inclusion and exclusion headers were found
+elig_incl_inferred,1 if there was no inclusion header and the text before the exclusion header was taken as inclusion
+elig_is_pdq,1 if NCI PDQ layout (older NCI trials; no incl/excl split)
+elig_has_bullets,1 if any bullet/numbered list lines exist (else items = non-empty lines)
+elig_n_chars,Characters in cleaned text
+elig_n_words,Word tokens in cleaned text
+elig_n_items,Number of criteria (bullet/numbered lines at any depth; header lines excluded)
+elig_n_nested_items,Criteria indented below the top level (sub-criteria)
+elig_n_incl,Inclusion criteria count; NaN unless elig_is_incl_excl
+elig_n_excl,Exclusion criteria count; NaN unless elig_is_incl_excl
+elig_incl_words,Words in inclusion section; NaN unless elig_is_incl_excl
+elig_excl_words,Words in exclusion section; NaN unless elig_is_incl_excl
+elig_excl_incl_ratio,n_excl / n_incl; NaN unless elig_is_incl_excl and n_incl > 0
+elig_n_thresholds,"Numeric comparators (>=, <, at least, up to, ...): proxy for quantitative strictness"
+elig_n_time_windows,"Time windows such as ""within 30 days"" / ""4 weeks prior"""
+elig_n_kw_flags,How many of the keyword flags below are 1
+elig_kw_performance_status,1 if the criteria mention it anywhere (incl. or excl.); regex: \becog\b|karnofsky|\bkps\b|zubrod|lansky|performance status
+elig_kw_organ_function_labs,1 if the criteria mention it anywhere (incl. or excl.); regex: creatinine|bilirubin|\bast\b|\balt\b|sgot|sgpt|transaminase|neutrophil|\banc\b|platelet|ha?emoglobin|\buln\b|upper limit of normal|\begfr\b|glomerular
+elig_kw_pregnancy_contraception,1 if the criteria mention it anywhere (incl. or excl.); regex: pregnan|breast[- ]?feed|lactat|nursing|contracepti
+elig_kw_prior_treatment_failure,1 if the criteria mention it anywhere (incl. or excl.); regex: refractory|relapsed|recurren|previously treated|failed|failure of|progress\w* (?:on|after|following|despite)|resistan|intoleran
+elig_kw_treatment_naive,"1 if the criteria mention it anywhere (incl. or excl.); regex: na[iï]ve|untreated|no prior (?:\w+ ){0,2}(?:therapy|treatment|chemotherapy)|newly diagnosed"
+elig_kw_measurable_disease,1 if the criteria mention it anywhere (incl. or excl.); regex: measurable|recist
+elig_kw_brain_metastases,"1 if the criteria mention it anywhere (incl. or excl.); regex: (?:brain|cns|central nervous system)\W+(?:\w+\W+){0,3}?metasta|leptomeningeal"
+elig_kw_biomarker,1 if the criteria mention it anywhere (incl. or excl.); regex: mutation|mutant|amplifi|overexpress|\bher-?2\b|\begfr\b|\balk\b|\bkras\b|\bbraf\b|pd-?l1|\bbrca|biomarker|genotyp|fusion|rearrangement
+elig_kw_histologic_confirmation,1 if the criteria mention it anywhere (incl. or excl.); regex: histolog\w*|cytolog\w*|patholog\w* (?:\w+ )?(?:confirmed|proven|documented)
+elig_kw_infection_hiv_hepatitis,1 if the criteria mention it anywhere (incl. or excl.); regex: \bhiv\b|human immunodeficiency|hepatitis|\bhbv\b|\bhcv\b
+elig_kw_cardiac,1 if the criteria mention it anywhere (incl. or excl.); regex: \bqtc?\b|ejection fraction|lvef|myocardial infarction|heart failure|nyha|arrhythmi|angina
+elig_kw_life_expectancy,1 if the criteria mention it anywhere (incl. or excl.); regex: life expectancy
+elig_kw_concomitant_meds,1 if the criteria mention it anywhere (incl. or excl.); regex: concomitant|concurrent (?:\w+ )?(?:medication|therap|treatment|use)
+elig_kw_investigational_washout,1 if the criteria mention it anywhere (incl. or excl.); regex: investigational|washout|wash-out
+elig_kw_informed_consent,1 if the criteria mention it anywhere (incl. or excl.); regex: consent
+elig_kw_psychiatric_substance,1 if the criteria mention it anywhere (incl. or excl.); regex: psychiatric|depress|alcohol|substance|drug abuse
+elig_kw_bmi_weight,1 if the criteria mention it anywhere (incl. or excl.); regex: \bbmi\b|body mass index|body weight
+elig_svd_00,"TF-IDF (1-2 grams, numbers->NUM) + TruncatedSVD component; fitted on train split only"
+elig_svd_01,"TF-IDF (1-2 grams, numbers->NUM) + TruncatedSVD component; fitted on train split only"
+elig_svd_02,"TF-IDF (1-2 grams, numbers->NUM) + TruncatedSVD component; fitted on train split only"
+elig_svd_03,"TF-IDF (1-2 grams, numbers->NUM) + TruncatedSVD component; fitted on train split only"
+elig_svd_04,"TF-IDF (1-2 grams, numbers->NUM) + TruncatedSVD component; fitted on train split only"
+elig_svd_05,"TF-IDF (1-2 grams, numbers->NUM) + TruncatedSVD component; fitted on train split only"
+elig_svd_06,"TF-IDF (1-2 grams, numbers->NUM) + TruncatedSVD component; fitted on train split only"
+elig_svd_07,"TF-IDF (1-2 grams, numbers->NUM) + TruncatedSVD component; fitted on train split only"
+elig_svd_08,"TF-IDF (1-2 grams, numbers->NUM) + TruncatedSVD component; fitted on train split only"
+elig_svd_09,"TF-IDF (1-2 grams, numbers->NUM) + TruncatedSVD component; fitted on train split only"
+elig_svd_10,"TF-IDF (1-2 grams, numbers->NUM) + TruncatedSVD component; fitted on train split only"
+elig_svd_11,"TF-IDF (1-2 grams, numbers->NUM) + TruncatedSVD component; fitted on train split only"
+elig_svd_12,"TF-IDF (1-2 grams, numbers->NUM) + TruncatedSVD component; fitted on train split only"
+elig_svd_13,"TF-IDF (1-2 grams, numbers->NUM) + TruncatedSVD component; fitted on train split only"
+elig_svd_14,"TF-IDF (1-2 grams, numbers->NUM) + TruncatedSVD component; fitted on train split only"
+elig_svd_15,"TF-IDF (1-2 grams, numbers->NUM) + TruncatedSVD component; fitted on train split only"
+elig_svd_16,"TF-IDF (1-2 grams, numbers->NUM) + TruncatedSVD component; fitted on train split only"
+elig_svd_17,"TF-IDF (1-2 grams, numbers->NUM) + TruncatedSVD component; fitted on train split only"
+elig_svd_18,"TF-IDF (1-2 grams, numbers->NUM) + TruncatedSVD component; fitted on train split only"
+elig_svd_19,"TF-IDF (1-2 grams, numbers->NUM) + TruncatedSVD component; fitted on train split only"
+elig_svd_20,"TF-IDF (1-2 grams, numbers->NUM) + TruncatedSVD component; fitted on train split only"
+elig_svd_21,"TF-IDF (1-2 grams, numbers->NUM) + TruncatedSVD component; fitted on train split only"
+elig_svd_22,"TF-IDF (1-2 grams, numbers->NUM) + TruncatedSVD component; fitted on train split only"
+elig_svd_23,"TF-IDF (1-2 grams, numbers->NUM) + TruncatedSVD component; fitted on train split only"
+elig_svd_24,"TF-IDF (1-2 grams, numbers->NUM) + TruncatedSVD component; fitted on train split only"
+elig_svd_25,"TF-IDF (1-2 grams, numbers->NUM) + TruncatedSVD component; fitted on train split only"
+elig_svd_26,"TF-IDF (1-2 grams, numbers->NUM) + TruncatedSVD component; fitted on train split only"
+elig_svd_27,"TF-IDF (1-2 grams, numbers->NUM) + TruncatedSVD component; fitted on train split only"
+elig_svd_28,"TF-IDF (1-2 grams, numbers->NUM) + TruncatedSVD component; fitted on train split only"
+elig_svd_29,"TF-IDF (1-2 grams, numbers->NUM) + TruncatedSVD component; fitted on train split only"
+elig_svd_30,"TF-IDF (1-2 grams, numbers->NUM) + TruncatedSVD component; fitted on train split only"
+elig_svd_31,"TF-IDF (1-2 grams, numbers->NUM) + TruncatedSVD component; fitted on train split only"
+elig_svd_32,"TF-IDF (1-2 grams, numbers->NUM) + TruncatedSVD component; fitted on train split only"
+elig_svd_33,"TF-IDF (1-2 grams, numbers->NUM) + TruncatedSVD component; fitted on train split only"
+elig_svd_34,"TF-IDF (1-2 grams, numbers->NUM) + TruncatedSVD component; fitted on train split only"
+elig_svd_35,"TF-IDF (1-2 grams, numbers->NUM) + TruncatedSVD component; fitted on train split only"
+elig_svd_36,"TF-IDF (1-2 grams, numbers->NUM) + TruncatedSVD component; fitted on train split only"
+elig_svd_37,"TF-IDF (1-2 grams, numbers->NUM) + TruncatedSVD component; fitted on train split only"
+elig_svd_38,"TF-IDF (1-2 grams, numbers->NUM) + TruncatedSVD component; fitted on train split only"
+elig_svd_39,"TF-IDF (1-2 grams, numbers->NUM) + TruncatedSVD component; fitted on train split only"
+elig_svd_40,"TF-IDF (1-2 grams, numbers->NUM) + TruncatedSVD component; fitted on train split only"
+elig_svd_41,"TF-IDF (1-2 grams, numbers->NUM) + TruncatedSVD component; fitted on train split only"
+elig_svd_42,"TF-IDF (1-2 grams, numbers->NUM) + TruncatedSVD component; fitted on train split only"
+elig_svd_43,"TF-IDF (1-2 grams, numbers->NUM) + TruncatedSVD component; fitted on train split only"
+elig_svd_44,"TF-IDF (1-2 grams, numbers->NUM) + TruncatedSVD component; fitted on train split only"
+elig_svd_45,"TF-IDF (1-2 grams, numbers->NUM) + TruncatedSVD component; fitted on train split only"
+elig_svd_46,"TF-IDF (1-2 grams, numbers->NUM) + TruncatedSVD component; fitted on train split only"
+elig_svd_47,"TF-IDF (1-2 grams, numbers->NUM) + TruncatedSVD component; fitted on train split only"
+elig_svd_48,"TF-IDF (1-2 grams, numbers->NUM) + TruncatedSVD component; fitted on train split only"
+elig_svd_49,"TF-IDF (1-2 grams, numbers->NUM) + TruncatedSVD component; fitted on train split only"
+elig_svd_50,"TF-IDF (1-2 grams, numbers->NUM) + TruncatedSVD component; fitted on train split only"
+elig_svd_51,"TF-IDF (1-2 grams, numbers->NUM) + TruncatedSVD component; fitted on train split only"
+elig_svd_52,"TF-IDF (1-2 grams, numbers->NUM) + TruncatedSVD component; fitted on train split only"
+elig_svd_53,"TF-IDF (1-2 grams, numbers->NUM) + TruncatedSVD component; fitted on train split only"
+elig_svd_54,"TF-IDF (1-2 grams, numbers->NUM) + TruncatedSVD component; fitted on train split only"
+elig_svd_55,"TF-IDF (1-2 grams, numbers->NUM) + TruncatedSVD component; fitted on train split only"
+elig_svd_56,"TF-IDF (1-2 grams, numbers->NUM) + TruncatedSVD component; fitted on train split only"
+elig_svd_57,"TF-IDF (1-2 grams, numbers->NUM) + TruncatedSVD component; fitted on train split only"
+elig_svd_58,"TF-IDF (1-2 grams, numbers->NUM) + TruncatedSVD component; fitted on train split only"
+elig_svd_59,"TF-IDF (1-2 grams, numbers->NUM) + TruncatedSVD component; fitted on train split only"
+elig_svd_60,"TF-IDF (1-2 grams, numbers->NUM) + TruncatedSVD component; fitted on train split only"
+elig_svd_61,"TF-IDF (1-2 grams, numbers->NUM) + TruncatedSVD component; fitted on train split only"
+elig_svd_62,"TF-IDF (1-2 grams, numbers->NUM) + TruncatedSVD component; fitted on train split only"
+elig_svd_63,"TF-IDF (1-2 grams, numbers->NUM) + TruncatedSVD component; fitted on train split only"
