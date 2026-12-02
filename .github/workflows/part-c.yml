@@ -1,8 +1,9 @@
 name: Part C validation
 on:
   push:
-    branches: [part-c]
-    paths: ['part_c/**', '.github/workflows/part-c.yml']
+    branches: [main]
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -10,37 +11,31 @@ permissions:
 
 jobs:
   evaluate:
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    env:
-      PART_A: 33f5e28498cb64cf73ab9e58871ffaae124b82a0
-      PART_B: 11d9b517e724c591f0b5b2415e147208dc84b98d
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
           cache: pip
-          cache-dependency-path: part_c/requirements.txt
+          cache-dependency-path: |
+            requirements.txt
+            part_c/requirements.txt
+      - name: Install macOS OpenMP runtime
+        if: runner.os == 'macOS'
+        run: brew list libomp >/dev/null 2>&1 || brew install libomp
       - name: Install dependencies
-        run: python -m pip install -r part_c/requirements.txt
-      - name: Get pinned team handoff files
         run: |
-          git fetch --no-tags origin part-a part-b
-          mkdir -p inputs/sample inputs/full
-          git show "$PART_A:outputs/sample/trials.parquet" > inputs/sample/trials.parquet
-          git show "$PART_A:outputs/full/trials.parquet" > inputs/full/trials.parquet
-          git show "$PART_B:part_b/top_phase2_sample50.csv" > inputs/sample/labels.csv
-          git show "$PART_B:part_b/top_phase2_all.csv" > inputs/full/labels.csv
-      - name: Train and score both cohorts
-        run: |
-          for cohort in sample full; do
-            python part_c/model.py train --cohort "$cohort" --trials "inputs/$cohort/trials.parquet" --labels "inputs/$cohort/labels.csv" --output "runs/$cohort"
-            trial=$(python -c 'import json,sys; print(json.load(open(f"runs/{sys.argv[1]}/metrics.json"))["demo_trial"])' "$cohort")
-            python part_c/model.py predict --trials "inputs/$cohort/trials.parquet" --model "runs/$cohort/model.joblib" --nctid "$trial" > "runs/$cohort/demo.json"
-          done
-      - name: Compare matched registry records
-        run: python part_c/history.py --launch part_c/history_launch.csv --trials inputs/full/trials.parquet --model runs/full/design_model.joblib --output runs/full/history_comparison.csv
+          python -m pip install -r part_c/requirements.txt
+          python -m pip check
+          python -m pip show scipy xgboost scikit-learn
+      - name: Reproduce the sample, full evaluation, and demo
+        run: bash part_c/reproduce.sh
       - name: Summarize held-out results
         run: |
           python - <<'PY' >> "$GITHUB_STEP_SUMMARY"
@@ -79,6 +74,6 @@ jobs:
           PY
       - uses: actions/upload-artifact@v4
         with:
-          name: part-c-evaluation
+          name: part-c-evaluation-${{ runner.os }}
           path: runs/
           if-no-files-found: error
