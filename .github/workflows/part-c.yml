@@ -1,0 +1,84 @@
+name: Part C validation
+on:
+  push:
+    branches: [part-c]
+    paths: ['part_c/**', '.github/workflows/part-c.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  evaluate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      PART_A: 33f5e28498cb64cf73ab9e58871ffaae124b82a0
+      PART_B: 11d9b517e724c591f0b5b2415e147208dc84b98d
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+          cache-dependency-path: part_c/requirements.txt
+      - name: Install dependencies
+        run: python -m pip install -r part_c/requirements.txt
+      - name: Get pinned team handoff files
+        run: |
+          git fetch --no-tags origin part-a part-b
+          mkdir -p inputs/sample inputs/full
+          git show "$PART_A:outputs/sample/trials.parquet" > inputs/sample/trials.parquet
+          git show "$PART_A:outputs/full/trials.parquet" > inputs/full/trials.parquet
+          git show "$PART_B:part_b/top_phase2_sample50.csv" > inputs/sample/labels.csv
+          git show "$PART_B:part_b/top_phase2_all.csv" > inputs/full/labels.csv
+      - name: Train and score both cohorts
+        run: |
+          for cohort in sample full; do
+            python part_c/model.py train --cohort "$cohort" --trials "inputs/$cohort/trials.parquet" --labels "inputs/$cohort/labels.csv" --output "runs/$cohort"
+            trial=$(python -c 'import json,sys; print(json.load(open(f"runs/{sys.argv[1]}/metrics.json"))["demo_trial"])' "$cohort")
+            python part_c/model.py predict --trials "inputs/$cohort/trials.parquet" --model "runs/$cohort/model.joblib" --nctid "$trial" > "runs/$cohort/demo.json"
+          done
+      - name: Compare matched registry records
+        run: python part_c/history.py --launch part_c/history_launch.csv --trials inputs/full/trials.parquet --model runs/full/design_model.joblib --output runs/full/history_comparison.csv
+      - name: Summarize held-out results
+        run: |
+          python - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import json
+          from pathlib import Path
+          import csv
+          import math
+          result = json.loads(Path("runs/full/metrics.json").read_text())
+          print("| Model | Average precision | ROC AUC | Brier score |")
+          print("| --- | ---: | ---: | ---: |")
+          for name, model in result["models"].items():
+              test = model["test"]
+              print(f"| {name} | {test['average_precision']:.4f} | {test['auroc']:.4f} | {test['brier']:.4f} |")
+          print()
+          demo = json.loads(Path("runs/full/demo.json").read_text())
+          with open("runs/full/test_predictions.csv") as f:
+              expected = next(row for row in csv.DictReader(f) if row["nctid"] == demo["nctid"])
+          assert math.isclose(float(expected[demo["model"]]), demo["top_success_probability"], abs_tol=1e-10)
+          print("Prediction example:", demo)
+          print()
+          print("| Paired comparison | AP difference | 95% bootstrap interval |")
+          print("| --- | ---: | --- |")
+          for pair in result["paired_test_ap_differences"]:
+              lo, hi = pair["ci95"]
+              print(f"| {pair['model']} vs {pair['reference']} | {pair['ap_difference']:+.4f} | [{lo:+.4f}, {hi:+.4f}] |")
+          print()
+          print("| Historical case | Launch score | Current score | Change, percentage points |")
+          print("| --- | ---: | ---: | ---: |")
+          with open("runs/full/history_comparison.csv") as f:
+              for row in csv.DictReader(f):
+                  if row["scored"] == "True":
+                      print(f"| {row['nctid']} | {float(row['launch_probability']):.3f} | "
+                            f"{float(row['current_probability']):.3f} | {float(row['change_percentage_points']):+.2f} |")
+                  else:
+                      print(f"| {row['nctid']} | — | — | {row['note']} |")
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: part-c-evaluation
+          path: runs/
+          if-no-files-found: error

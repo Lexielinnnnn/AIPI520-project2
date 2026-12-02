@@ -1,0 +1,56 @@
+name: Eligibility validation follow-up
+on:
+  push:
+    branches: [part-c]
+    paths:
+      - 'part_c/eligibility_validation.py'
+      - '.github/workflows/eligibility-validation.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      PART_A: 33f5e28498cb64cf73ab9e58871ffaae124b82a0
+      PART_B: 5f5751547a82c6abbf533ea3171bd1f07b5fe36c
+      OPENBLAS_NUM_THREADS: '2'
+      OMP_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+          cache-dependency-path: part_c/requirements.txt
+      - name: Install the common modeling environment
+        run: |
+          python -m pip install -r part_c/requirements.txt pytest==8.4.2
+          python -m pip check
+      - name: Check out the pinned handoffs
+        run: |
+          git fetch --no-tags origin part-a part-b
+          mkdir -p inputs/part_b
+          git show "$PART_A:outputs/full/trials.parquet" > inputs/trials.parquet
+          for file in eligibility_features.py test_eligibility_features.py top_phase2_all.csv outputs/eligibility_features.parquet; do
+            mkdir -p "inputs/part_b/$(dirname "$file")"
+            git show "$PART_B:part_b/$file" > "inputs/part_b/$file"
+          done
+      - name: Verify Part B parser in the shared environment
+        run: python -m pytest -q inputs/part_b/test_eligibility_features.py
+      - name: Compare features and PDQ cohorts on validation only
+        run: |
+          set -o pipefail
+          PYTHONPATH=inputs/part_b python part_c/eligibility_validation.py \
+            --trials inputs/trials.parquet --labels inputs/part_b/top_phase2_all.csv \
+            --eligibility inputs/part_b/outputs/eligibility_features.parquet \
+            --part-b-commit "$PART_B" --output runs/eligibility_validation \
+            | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: eligibility-validation
+          path: runs/eligibility_validation/
+          if-no-files-found: error
