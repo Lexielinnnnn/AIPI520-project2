@@ -5,3 +5,6 @@ smoke_data/
 .env
 .DS_Store
 data_sample/
+inputs/
+runs/
+.pytest_cache/
