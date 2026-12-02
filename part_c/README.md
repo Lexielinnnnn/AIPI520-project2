@@ -1,53 +1,46 @@
-# Part C model commands
+# Part C reproduction
 
-Run from the repository root with Python 3.11 and Git.
+Start with the [root setup guide](../README.md). All commands below run from the repository root with that environment active.
 
-```sh
-python -m venv .venv
-source .venv/bin/activate
-python -m pip install -r part_c/requirements.txt
-git fetch --no-tags origin part-a part-b
-mkdir -p inputs/sample inputs/full
-git show 33f5e28498cb64cf73ab9e58871ffaae124b82a0:outputs/sample/trials.parquet > inputs/sample/trials.parquet
-git show 33f5e28498cb64cf73ab9e58871ffaae124b82a0:outputs/full/trials.parquet > inputs/full/trials.parquet
-git show 11d9b517e724c591f0b5b2415e147208dc84b98d:part_b/top_phase2_sample50.csv > inputs/sample/labels.csv
-git show 11d9b517e724c591f0b5b2415e147208dc84b98d:part_b/top_phase2_all.csv > inputs/full/labels.csv
-
-python part_c/model.py train --cohort sample --trials inputs/sample/trials.parquet --labels inputs/sample/labels.csv --output runs/sample
-python part_c/model.py train --cohort full --trials inputs/full/trials.parquet --labels inputs/full/labels.csv --output runs/full
-trial=$(python -c 'import json; print(json.load(open("runs/full/metrics.json"))["demo_trial"])')
-python part_c/model.py predict --trials inputs/full/trials.parquet --model runs/full/model.joblib --nctid "$trial"
+```bash
+bash part_c/reproduce.sh
+bash part_c/reproduce.sh eligibility
 ```
 
-The sample checks integration. The full run produces:
+The first command trains on the bundled sample and full cohorts, verifies labels and splits against Part B, checks the one-trial prediction, and runs the four-trial design-history comparison. The second runs the separate non-PDQ eligibility comparison on validation trials.
 
-- `metrics.json` with validation choices, test scores, and paired bootstrap intervals for differences in average precision.
-- `test_predictions.csv` with one row per held-out trial.
-- `evaluation.png` with precision–recall and calibration curves.
-- `error_examples.csv` with up to one confident error in each direction.
-- `model.joblib` with the validation-selected model and fitted encoders.
+## Score one trial
 
-Average precision and trapezoidal PR-AUC are reported separately. The evaluation is retrospective and uses current registry records with the pinned TOP split assignments and labels.
+After training, score a trial present in the bundled cohort:
 
-## Score the archived design records
-
-```sh
-python part_c/history.py --launch part_c/history_launch.csv --trials inputs/full/trials.parquet --model runs/full/design_model.joblib --output runs/full/history_comparison.csv
+```bash
+python part_c/model.py predict --trials outputs/full/trials.parquet \
+  --model runs/full/model.joblib --nctid NCT01132482
 ```
 
-The archive lists the study version and posting date for each case. For month-only start dates, the check uses the first day of the month. Sponsor class comes from the current registry when the sponsor name agrees with the archive. This comparison uses study design and basic information. Later eligibility-text changes are outside its scope. See Part A's `history_manual.csv` for the descriptive eligibility audit.
+Use the saved model generated in the same Python environment. The probability estimates the TOP outcome label.
 
-## Score other matched historical versions
+## Outputs
 
-Pass one row per version per trial. The table needs `nctid`, `snapshot` (`launch` or `current`), and the saved model's inputs from `metrics.json`. Include only launch snapshots with verified availability on or before trial start. The descriptive audit notes alone do not contain the original inputs.
+| Path | Contents |
+| --- | --- |
+| `runs/full/metrics.json` | Held-out metrics, validation choices, and paired average-precision intervals |
+| `runs/full/test_predictions.csv` | Predictions for the original 1,654 held-out trials |
+| `runs/full/evaluation.png` | Precision–recall and calibration plots |
+| `runs/full/error_examples.csv` | Up to one confident error in each direction |
+| `runs/full/model.joblib`, `runs/full/demo.json` | Selected model and a checked prediction from that model |
+| `runs/full/history_comparison.csv` | Paired probabilities for four trials using design inputs |
+| `runs/eligibility_validation/` | Validation metrics, paired comparisons, predictions, and the rebuilt Part B transformer |
 
-```sh
-python part_c/model.py compare-history --pairs path/to/matched_versions.csv --model runs/full/model.joblib --output runs/full/history_comparison.csv
+Average precision and trapezoidal PR-AUC are reported separately. The history check compares design fields only. The main evaluation uses current registry records.
+
+The follow-up rebuilds Part B's transformer under scikit-learn 1.8.0 from non-PDQ training records. The committed Part B joblib uses the earlier build environment and is unnecessary for this run. The held-out comparison remains the primary result.
+
+To compare different historical pairs using the selected model, supply one row per version with `nctid`, `snapshot` (`launch` or `current`), and the saved model's input fields:
+
+```bash
+python part_c/model.py compare-history --pairs path/to/matched_versions.csv \
+  --model runs/full/model.joblib --output runs/full/other_history_comparison.csv
 ```
 
-
-## Eligibility validation follow-up
-
-Use the same `part_c/requirements.txt` environment for the follow-up. It pins scikit-learn 1.8.0. The workflow checks Part B's parser, verifies the feature table joins one-to-one and agrees with the raw-text PDQ parser, then rebuilds Part B's TF-IDF/SVD under that pin. It does not load the earlier Part B joblib.
-
-Run the validation command in `.github/workflows/eligibility-validation.yml` after extracting the pinned handoffs. All variants use the same non-PDQ validation IDs and fixed logistic regularization. The design-only controls distinguish the effect of changing training rows from the effect of adding text. The Part B variant combines study design with keyword flags, numeric-threshold and time-window counts, and refitted SVD components. Explicit format flags and header-dependent counts are outside its input list. The job publishes validation metrics, paired AP comparisons, and one-row featurization parity checks. The original held-out evaluation and its demo are the primary results.
+Use documented historical feature values from a version available on or before the trial start.
