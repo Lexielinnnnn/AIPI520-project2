@@ -12,7 +12,7 @@ We focused on the Phase II group in the [Trial Outcome Prediction benchmark](htt
 
 ### What we let the model see
 
-We fetched the registry records for the TOP IDs from the [ClinicalTrials.gov API](https://clinicaltrials.gov/data-api/how-download-study-records). We kept the raw records, extracted the fields we needed, and joined the resulting table to the published labels using the NCT ID, the registry's trial identifier. All 6,105 IDs matched. We checked for duplicates and split overlap and kept the original TOP membership even where a later registry record listed a different phase. That kept the experiment tied to a cohort we could reproduce.
+We used TOP's Phase II files at commit `8dc0497` and pulled the corresponding records from the [ClinicalTrials.gov API](https://clinicaltrials.gov/data-api/how-download-study-records) on November 29, 2026. We kept the raw records, extracted the fields we needed, and joined the resulting table to the published labels using the NCT ID, the registry's trial identifier. All 6,105 IDs matched. We checked for duplicates and split overlap and kept the original TOP membership even where a later registry record listed a different phase. That kept the experiment tied to a cohort we could reproduce.
 
 ![ClinicalTrials.gov records and TOP labels join by NCT ID into 6,105 trials. The published split has 4,005 training, 446 validation, and 1,654 test trials.](docs/data-flow.svg)
 
@@ -48,7 +48,9 @@ We also checked whether the text model was learning an older National Cancer Ins
 
 Our saved model gave a cystic fibrosis trial in the test set, NCT01132482, a 38.4% probability of a positive TOP outcome. TOP labeled it positive, so a 50% cutoff would miss the trial. That example helped us explain what the model returns and what can go wrong on an individual case even when the overall ranking improves.
 
-The question we would work on next is whether the same gain holds at launch. We scored archived and later records for four trials with the same design model. For the trial that enrolled five people, the recorded masking changed and the design model score moved from 52.8% to 52.1%. We also saw eligibility edits in the manual review. Four design comparisons give us an example of why the record version matters. To measure launch performance, we would collect more archived records, include the original eligibility text, and repeat the model comparison using only fields available at the time of prediction. [Registry audit](outputs/history_manual.csv) · [Archive scoring code](part_c/history.py)
+The question we would work on next is whether the same gain holds at launch. We reviewed the registry histories of five test trials. All five switched from planned to actual enrollment, and the participant count changed in four. Eligibility criteria changed materially in two, and masking changed in one. The primary outcomes and trial phases stayed substantively the same in this group.
+
+We scored both versions of the record for four of those trials with the same design model. For the trial that enrolled five people, the recorded masking changed and the score moved from 52.8% to 52.1%. That example shows how the registry version can affect a prediction for the same trial. To measure launch performance, we would collect more archived records, include the original eligibility text, and repeat the model comparison using only the fields available at the time of prediction. [Registry audit](outputs/history_manual.csv) · [Archive scoring code](part_c/history.py)
 
 ## Reproduce the results
 
@@ -91,4 +93,14 @@ The primary experiment and the validation follow-up use separate outputs. The pr
 
 ## Rebuild trial data separately
 
-The submission results use the checked-in Parquet files. To collect a new registry snapshot, follow [the data pipeline instructions](part_b/HANDOFF_TO_PART_A.md) and use a separate output directory. See [ClinicalTrials.gov data access](https://clinicaltrials.gov/data-api/how-download-study-records) and the [TOP benchmark](https://github.com/futianfan/clinical-trial-outcome-prediction) for the data sources.
+The reproduction commands above use the bundled Parquet files. To fetch a new registry snapshot, run the commands below from the repository root. Use a fresh output directory. This example uses `data` for both steps. Allow about 30 to 60 minutes for the full fetch.
+
+```bash
+python -m pip install -r requirements.txt
+python fetch_trials.py fetch --ids part_b/top_nctids_all.txt --data-dir data
+python fetch_trials.py parse --ids part_b/top_nctids_all.txt --data-dir data \
+  --labels part_b/top_phase2_all.csv --splits part_b/top_phase2_all.csv \
+  --top-phases part_b/top_phase2_all.csv
+```
+
+The fetch step saves the raw records, `fetch_report.json`, and `failed_ids.csv` in `data/`. The parse step writes `trials.parquet`, `columns.csv`, and `quality_report.json` there. Registry records change over time, so a new snapshot can differ from the one used for the submitted results.
