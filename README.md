@@ -60,6 +60,8 @@ Run from the root of a fresh checkout of the submission commit. Use Python 3.11.
 brew install libomp
 ```
 
+If Homebrew isn't available, create a conda environment instead and install XGBoost from conda-forge before the steps below (`conda create -n aipi520 python=3.11 -y`, `conda activate aipi520`, `conda install -c conda-forge xgboost=3.1.3 -y`), then skip the `venv` lines.
+
 Then run these commands on macOS or Linux:
 
 ```bash
