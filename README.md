@@ -2,6 +2,48 @@
 
 This repository trains models that estimate the probability of a positive outcome as labeled by the TOP benchmark. The evaluation uses the frozen registry records and TOP splits included in this repository.
 
+## Project writeup
+
+### What we wanted to predict
+
+A trial record tells us what the study is testing, how it is set up, and who can take part. We wanted to know how much of that information helps predict the trial's outcome. Our starting point was the condition and sponsor type. We then asked how much we gained by adding study design and, after that, eligibility criteria.
+
+We focused on the Phase II group in the [Trial Outcome Prediction benchmark](https://github.com/futianfan/clinical-trial-outcome-prediction), or TOP. Phase II is where trials study efficacy and dosing, so keeping to one benchmark group gave us a more consistent problem than pooling phases with different goals. We used the binary labels published by TOP. In this project, a probability of success means a probability of a positive TOP label. Using those labels let us start from a consistent definition instead of trying to infer success from whether a study finished.
+
+### What we let the model see
+
+We fetched the registry records for the TOP IDs from the [ClinicalTrials.gov API](https://clinicaltrials.gov/data-api/how-download-study-records). We kept the raw records, extracted the fields we needed, and joined the resulting table to the published labels using the NCT ID, the registry's trial identifier. All 6,105 IDs matched. We checked for duplicates and split overlap and kept the original TOP membership even where a later registry record listed a different phase. That kept the experiment tied to a cohort we could reproduce.
+
+One trial made the risk of leakage easy to see. It planned to enroll 225 people, but the later record shows only five actually enrolled. The trial had stopped after slow recruitment and a sponsor decision. Giving the model the final enrollment would let it use something that happened after the trial began. Across the full dataset, about 91% of the later records listed actual enrollment. We excluded enrollment, final status, stopping reasons, completion dates, and posted results. We used later registry snapshots for the main experiment, so fields such as masking or eligibility can reflect changes made after launch. [Registry history example](https://clinicaltrials.gov/study/NCT03029832?tab=history)
+
+### How we made the comparisons
+
+We kept the TOP split of 4,005 training trials, 446 validation trials, and 1,654 test trials. We fit the models and feature transformations on training data, used validation to choose settings, and held the test trials back for the final comparison. This was one of the ideas from class that mattered most here. Once a score starts influencing your choices, it loses its value as an independent check of those choices. Using the same test trials for every model also meant each comparison used the same mix of cases.
+
+We started with a constant baseline that assigns every trial the success rate from the training set. We then trained three logistic regression models. The first used condition and sponsor type. The second added design fields such as allocation, masking, and the number of treatment arms. The third kept those fields and added the eligibility text. We used TF-IDF to turn words and short phrases into weighted numeric inputs and learned the vocabulary on training records alone. The wording can describe the patients a study wants to enroll in more detail than the condition name. We kept the model type fixed across these three steps so we could see what each set of inputs added. We also compared XGBoost and logistic regression using the same basic and design fields to see if the tree model could do more with that information.
+
+### What the results showed
+
+Average precision (AP) was our main measure because it rewards placing positive trials near the top of the ranked list. The constant baseline has no basis for ranking trials, so its AP is the positive share of the test set. We also tracked the Brier score, which measures the average squared error of the predicted probabilities. Lower is better for Brier.
+
+| Model | Test AP | Test AUROC | Test Brier |
+| --- | ---: | ---: | ---: |
+| Constant baseline | 0.5550 | 0.5000 | 0.2529 |
+| Logistic regression, basic | 0.6906 | 0.6492 | 0.2375 |
+| Logistic regression, basic and design | 0.6966 | 0.6489 | 0.2334 |
+| Logistic regression, basic, design and eligibility | 0.7088 | 0.6606 | 0.2297 |
+| XGBoost, basic and design | 0.6767 | 0.6334 | 0.2374 |
+
+Condition and sponsor type did a lot of the work. The design fields added 0.0060 AP, and the paired 95% bootstrap interval ran from −0.0157 to +0.0280. That left us unsure how much design helped by itself. Eligibility text added 0.0121 AP after design, with an interval of +0.0070 to +0.0171. It was a modest gain, but it held up when we resampled the same test trials for both models. XGBoost scored about 0.020 AP below logistic regression with the same inputs. On this dataset, adding the eligibility information helped more than switching to the tree model. [Test evaluation](https://github.com/Lexielinnnnn/AIPI520-project2/actions/runs/46991895106)
+
+We also checked whether the text model was learning an older National Cancer Institute template. It appeared in 386 training trials and zero test trials. On the same 401 validation trials without that template, the text model's AP was 0.7496 with all training cases and 0.7558 with those older records removed. The interval for the difference included zero. The alternate engineered text features also did not improve on their corresponding design model in that check. These were validation comparisons, separate from the final test results. [Eligibility sensitivity run](https://github.com/Lexielinnnnn/AIPI520-project2/actions/runs/46991895129)
+
+### What we would do next
+
+Our saved model gave a cystic fibrosis trial in the test set, NCT01132482, a 38.4% probability of a positive TOP outcome. TOP labeled it positive, so a 50% cutoff would miss the trial. That example helped us explain what the model returns and what can go wrong on an individual case even when the overall ranking improves.
+
+The question we would work on next is whether the same gain holds at launch. We scored archived and later records for four trials with the same design model. For the trial that enrolled five people, the recorded masking changed and the design model score moved from 52.8% to 52.1%. We also saw eligibility edits in the manual review. Four design comparisons give us an example of why the record version matters. To measure launch performance, we would collect more archived records, include the original eligibility text, and repeat the model comparison using only fields available at the time of prediction. [Registry audit](outputs/history_manual.csv) · [Archive scoring code](part_c/history.py)
+
 ## Reproduce the results
 
 Run from the root of a fresh checkout of the submission commit. Use Python 3.11. On macOS, install the [OpenMP runtime](https://formulae.brew.sh/formula/libomp) with Homebrew before training XGBoost:
