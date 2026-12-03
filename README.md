@@ -14,6 +14,8 @@ We focused on the Phase II group in the [Trial Outcome Prediction benchmark](htt
 
 We fetched the registry records for the TOP IDs from the [ClinicalTrials.gov API](https://clinicaltrials.gov/data-api/how-download-study-records). We kept the raw records, extracted the fields we needed, and joined the resulting table to the published labels using the NCT ID, the registry's trial identifier. All 6,105 IDs matched. We checked for duplicates and split overlap and kept the original TOP membership even where a later registry record listed a different phase. That kept the experiment tied to a cohort we could reproduce.
 
+![ClinicalTrials.gov records and TOP labels join by NCT ID into 6,105 trials. The published split has 4,005 training, 446 validation, and 1,654 test trials.](docs/data-flow.svg)
+
 One trial made the risk of leakage easy to see. It planned to enroll 225 people, but the later record shows only five actually enrolled. The trial had stopped after slow recruitment and a sponsor decision. Giving the model the final enrollment would let it use something that happened after the trial began. Across the full dataset, about 91% of the later records listed actual enrollment. We excluded enrollment, final status, stopping reasons, completion dates, and posted results. We used later registry snapshots for the main experiment, so fields such as masking or eligibility can reflect changes made after launch. [Registry history example](https://clinicaltrials.gov/study/NCT03029832?tab=history)
 
 ### How we made the comparisons
@@ -26,6 +28,8 @@ We started with a constant baseline that assigns every trial the success rate fr
 
 Average precision (AP) was our main measure because it rewards placing positive trials near the top of the ranked list. The constant baseline has no basis for ranking trials, so its AP is the positive share of the test set. We also tracked the Brier score, which measures the average squared error of the predicted probabilities. Lower is better for Brier.
 
+![Test average precision was 0.555 for the constant baseline, 0.691 with basic inputs, 0.697 with design, 0.709 with eligibility, and 0.677 for XGBoost with the design inputs.](docs/test-average-precision.svg)
+
 | Model | Test AP | Test AUROC | Test Brier |
 | --- | ---: | ---: | ---: |
 | Constant baseline | 0.5550 | 0.5000 | 0.2529 |
@@ -35,6 +39,8 @@ Average precision (AP) was our main measure because it rewards placing positive 
 | XGBoost, basic and design | 0.6767 | 0.6334 | 0.2374 |
 
 Condition and sponsor type did a lot of the work. The design fields added 0.0060 AP, and the paired 95% bootstrap interval ran from −0.0157 to +0.0280. That left us unsure how much design helped by itself. Eligibility text added 0.0121 AP after design, with an interval of +0.0070 to +0.0171. It was a modest gain, but it held up when we resampled the same test trials for both models. XGBoost scored about 0.020 AP below logistic regression with the same inputs. On this dataset, adding the eligibility information helped more than switching to the tree model. [Test evaluation](https://github.com/Lexielinnnnn/AIPI520-project2/actions/runs/46991895106)
+
+The eligibility model also brought the Brier score down from 0.2529 for the constant to 0.2297. Its probability estimates had lower average squared error on these trials. The calibration plot in the evaluation run shows how predicted probabilities compare with the observed positive rates.
 
 We also checked whether the text model was learning an older National Cancer Institute template. It appeared in 386 training trials and zero test trials. On the same 401 validation trials without that template, the text model's AP was 0.7496 with all training cases and 0.7558 with those older records removed. The interval for the difference included zero. The alternate engineered text features also did not improve on their corresponding design model in that check. These were validation comparisons, separate from the final test results. [Eligibility sensitivity run](https://github.com/Lexielinnnnn/AIPI520-project2/actions/runs/46991895129)
 
