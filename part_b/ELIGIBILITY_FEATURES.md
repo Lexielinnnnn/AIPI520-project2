@@ -1,6 +1,6 @@
 # Part B → Part C: eligibility-criteria text features
 
-**For Snehal (and Snehal's coding agent).** Branch `part-b`, folder `part_b/`. This branch also contains Lexie's latest `part-a` (merged), so `outputs/full/trials.parquet` is available here.
+**For the modeling team.** Branch `part-b`, folder `part_b/`. This branch also contains Lexie's latest `part-a` (merged), so `outputs/full/trials.parquet` is available here.
 
 ## What to use
 
