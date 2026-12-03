@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="720pt" height="180pt" viewBox="0 0 720 180" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:format>image/svg+xml</dc:format>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 180 
+L 720 180 
+L 720 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 17.28 80.82 
+L 195.12 80.82 
+Q 204.48 80.82 204.48 78.48 
+L 204.48 25.92 
+Q 204.48 23.58 195.12 23.58 
+L 17.28 23.58 
+Q 7.92 23.58 7.92 25.92 
+L 7.92 78.48 
+Q 7.92 80.82 17.28 80.82 
+z
+" clip-path="url(#p3784919e97)" style="fill: #ffffff; stroke: #cddad3; stroke-width: 0.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_3">
+    <path d="M 17.28 156.42 
+L 195.12 156.42 
+Q 204.48 156.42 204.48 154.08 
+L 204.48 101.52 
+Q 204.48 99.18 195.12 99.18 
+L 17.28 99.18 
+Q 7.92 99.18 7.92 101.52 
+L 7.92 154.08 
+Q 7.92 156.42 17.28 156.42 
+z
+" clip-path="url(#p3784919e97)" style="fill: #ffffff; stroke: #cddad3; stroke-width: 0.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 258.48 127.62 
+L 438.48 127.62 
+Q 447.84 127.62 447.84 125.28 
+L 447.84 54.72 
+Q 447.84 52.38 438.48 52.38 
+L 258.48 52.38 
+Q 249.12 52.38 249.12 54.72 
+L 249.12 125.28 
+Q 249.12 127.62 258.48 127.62 
+z
+" clip-path="url(#p3784919e97)" style="fill: #e3efe7; stroke: #cddad3; stroke-width: 0.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_5">
+    <path d="M 205.526558 53.141199 
+Q 225.719508 63.899738 244.876397 74.106277 
+" clip-path="url(#p3784919e97)" style="fill: none; stroke: #648674; stroke-width: 1.05; stroke-linecap: round"/>
+    <path d="M 242.027631 70.095724 
+L 244.876397 74.106277 
+L 239.958695 73.978958 
+z
+" clip-path="url(#p3784919e97)" style="fill: #648674; stroke: #648674; stroke-width: 1.05; stroke-linecap: round"/>
+   </g>
+   <g id="patch_6">
+    <path d="M 205.526558 126.858801 
+Q 225.719508 116.100262 244.876397 105.893723 
+" clip-path="url(#p3784919e97)" style="fill: none; stroke: #648674; stroke-width: 1.05; stroke-linecap: round"/>
+    <path d="M 239.958695 106.021042 
+L 244.876397 105.893723 
+L 242.027631 109.904276 
+z
+" clip-path="url(#p3784919e97)" style="fill: #648674; stroke: #648674; stroke-width: 1.05; stroke-linecap: round"/>
+   </g>
+   <g id="patch_7">
+    <path d="M 454.162456 90 
+Q 474.122156 90 492.90792 90 
+" clip-path="url(#p3784919e97)" style="fill: none; stroke: #648674; stroke-width: 1.05; stroke-linecap: round"/>
+    <path d="M 488.50792 87.8 
+L 492.90792 90 
+L 488.50792 92.2 
+z
+" clip-path="url(#p3784919e97)" style="fill: #648674; stroke: #648674; stroke-width: 1.05; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_1">
+    <path d="M 506.88 76.14 
+L 696.24 76.14 
+" clip-path="url(#p3784919e97)" style="fill: none; stroke: #cddad3; stroke-width: 0.7; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_2">
+    <path d="M 506.88 112.14 
+L 696.24 112.14 
+" clip-path="url(#p3784919e97)" style="fill: none; stroke: #cddad3; stroke-width: 0.7; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_3">
+    <path d="M 506.88 148.14 
+L 696.24 148.14 
+" clip-path="url(#p3784919e97)" style="fill: none; stroke: #cddad3; stroke-width: 0.7; stroke-linecap: square"/>
+   </g>
+   <g id="text_1">
+    <text style="font-weight: 700; font-size: 11.4px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #18372b" x="30.24" y="46.661156" transform="rotate(-0 30.24 46.661156)">ClinicalTrials.gov</text>
+   </g>
+   <g id="text_2">
+    <text style="font-size: 9.7px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #496459" x="30.24" y="66.756594" transform="rotate(-0 30.24 66.756594)">Study records</text>
+   </g>
+   <g id="text_3">
+    <text style="font-weight: 700; font-size: 11.4px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #18372b" x="30.24" y="122.305688" transform="rotate(-0 30.24 122.305688)">TOP benchmark</text>
+   </g>
+   <g id="text_4">
+    <text style="font-size: 9.7px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #496459" x="30.24" y="142.356594" transform="rotate(-0 30.24 142.356594)">Outcome labels and splits</text>
+   </g>
+   <g id="text_5">
+    <text style="font-weight: 700; font-size: 11.4px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #18372b" x="271.44" y="81.581156" transform="rotate(-0 271.44 81.581156)">Match by NCT ID</text>
+   </g>
+   <g id="text_6">
+    <text style="font-size: 9.7px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #496459" x="271.44" y="108.516594" transform="rotate(-0 271.44 108.516594)">6,105 Phase II trial records</text>
+   </g>
+   <g id="text_7">
+    <text style="font-weight: 700; font-size: 11.4px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #18372b" x="506.88" y="30.145688" transform="rotate(-0 506.88 30.145688)">Published TOP split</text>
+   </g>
+   <g id="text_8">
+    <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #496459" x="509.04" y="62.159375" transform="rotate(-0 509.04 62.159375)">Train</text>
+   </g>
+   <g id="text_9">
+    <text style="font-weight: 700; font-size: 10.5px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #18372b" x="696.24" y="62.297344" transform="rotate(-0 696.24 62.297344)">4,005</text>
+   </g>
+   <g id="text_10">
+    <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #496459" x="509.04" y="98.159375" transform="rotate(-0 509.04 98.159375)">Validation</text>
+   </g>
+   <g id="text_11">
+    <text style="font-weight: 700; font-size: 10.5px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #18372b" x="696.24" y="98.297344" transform="rotate(-0 696.24 98.297344)">446</text>
+   </g>
+   <g id="text_12">
+    <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #496459" x="509.04" y="134.159375" transform="rotate(-0 509.04 134.159375)">Test</text>
+   </g>
+   <g id="text_13">
+    <text style="font-weight: 700; font-size: 10.5px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #18372b" x="696.24" y="134.297344" transform="rotate(-0 696.24 134.297344)">1,654</text>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="p3784919e97">
+   <rect x="0" y="0" width="720" height="180"/>
+  </clipPath>
+ </defs>
+</svg>
